@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>GRJ Hortaliças – Planejamento de Plantio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  :root {
+    --verde-escuro: #166534;
+    --verde-medio:  #22c55e;
+    --verde-claro:  #e9fbe9;
+    --linha:        #d4d4d8;
+    --texto:        #111827;
+    --cinza:        #4b5563;
+    --cinza-claro:  #e5e7eb;
+    --bg-page:      #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 24px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif;
+    background: var(--bg-page);
+    color: var(--texto);
+  }
+
+  .page { max-width: 1120px; margin: 0 auto; }
+
+  /* CABEÇALHO / LOGO */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .logo-circle {
+    width: 70px;
+    height: 70px;
+    border-radius: 999px;
+    background: radial-gradient(circle at 30% 20%, #bbf7d0 0, #22c55e 40%, #166534 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px rgba(22, 163, 74, 0.45);
+  }
+
+  .logo-circle span { font-size: 40px; }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+  }
+
+  .title-block .subtitle {
+    margin-top: 4px;
+    font-size: 16px;
+    color: var(--cinza);
+  }
+
+  .title-block .brand {
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--verde-escuro);
+    font-weight: 600;
+  }
+
+  /* BOTÕES DE VISUALIZAÇÃO (PÁGINAS) */
+  .view-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .view-btn {
+    border-radius: 999px;
+    border: 1px solid var(--linha);
+    background: #f9fafb;
+    padding: 6px 14px;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--cinza);
+  }
+
+  .view-btn span.icon { font-size: 16px; }
+
+  .view-btn.active {
+    background: #dcfce7;
+    color: var(--verde-escuro);
+    border-color: var(--verde-medio);
+    font-weight: 600;
+  }
+
+  .view-btn:hover {
+    background: #e5e7eb;
+  }
+
+  /* CARDS GERAIS */
+  .card {
+    border-radius: 18px;
+    border: 1px solid var(--linha);
+    padding: 18px 16px 20px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    background: #ffffff;
+    margin-bottom: 18px;
+  }
+
+  .card-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+  }
+
+  .card-title span.icon { font-size: 18px; }
+
+  .legend {
+    font-size: 14px;
+    color: var(--cinza);
+    margin-bottom: 10px;
+  }
+
+  .legend strong { color: var(--verde-escuro); }
+
+  /* LISTAS NAS DICAS */
+  .tips-list {
+    font-size: 14px;
+    color: var(--cinza);
+    padding-left: 18px;
+    margin: 6px 0 10px;
+  }
+
+  .tips-list li + li {
+    margin-top: 4px;
+  }
+
+  .tip-subtitle {
+    font-weight: 600;
+    color: var(--verde-escuro);
+    margin-top: 10px;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  /* TABELA PRINCIPAL */
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 17px;
+    min-width: 980px;
+  }
+
+  thead th {
+    background: linear-gradient(to right, #dcfce7, #f0fdf4);
+    border-bottom: 2px solid var(--linha);
+    padding: 10px 8px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--verde-escuro);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    border-top: 1px solid var(--linha);
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  tbody tr:nth-child(even) { background: #f9fafb; }
+
+  tbody tr:hover { background: #ecfdf5; }
+
+  select.cropSelect {
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #cbd5f5;
+    font-size: 15px;
+    background: #ffffff;
+  }
+
+  input[type="date"],
+  input[type="number"] {
+    font-size: 15px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid #cbd5f5;
+  }
+
+  input[type="number"] {
+    max-width: 90px;
+  }
+
+  .data {
+    font-weight: 600;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+      Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 14px;
+  }
+
+  .remove-btn {
+    border-radius: 999px;
+    border: 1px solid #fecaca;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 13px;
+    padding: 4px 9px;
+    cursor: pointer;
+  }
+
+  .remove-btn:hover {
+    background: #fecaca;
+  }
+
+  .add-btn {
+    margin-top: 8px;
+    border-radius: 999px;
+    border: 1px solid var(--verde-medio);
+    background: #dcfce7;
+    color: var(--verde-escuro);
+    font-size: 14px;
+    padding: 6px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .add-btn span.icon { font-size: 16px; }
+
+  .add-btn:hover {
+    background: #bbf7d0;
+  }
+
+  /* GRÁFICO SIMPLES DOS CICLOS */
+  .cycle-chart-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+
+  .cycle-label {
+    width: 120px;
+    font-weight: 600;
+  }
+
+  .cycle-bar-outer {
+    flex: 1;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--cinza-claro);
+    overflow: hidden;
+  }
+
+  .cycle-bar-inner {
+    height: 100%;
+    background: linear-gradient(to right, #bbf7d0, #22c55e);
+  }
+
+  .cycle-days {
+    width: 80px;
+    text-align: right;
+    font-family: "JetBrains Mono", ui-monospace;
+    font-size: 12px;
+    color: var(--cinza);
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--cinza);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* VISIBILIDADE DAS "PÁGINAS" */
+  .view-page { display: none; }
+  .view-page.active { display: block; }
+
+  /* MOBILE */
+  @media (max-width: 700px) {
+    body { padding: 14px; }
+
+    .title-block h1 { font-size: 26px; }
+
+    table { font-size: 15px; min-width: 860px; }
+
+    input[type="date"],
+    input[type="number"] { min-width: 120px; font-size: 14px; }
+
+    .card { padding: 14px 12px 16px; }
+
+    .cycle-label { width: 100px; }
+  }
+</style>
+</head>
+
+<body>
+<div class="page">
+
+  <!-- CABEÇALHO / LOGO -->
+  <header class="header">
+    <div class="logo-circle">
+      <span>🌿</span>
+    </div>
+    <div class="title-block">
+      <h1>Tabela de Plantio</h1>
+      <div class="subtitle">Alface · Cebolinha · Coentro · Rúcula · Salsinha</div>
+      <div class="brand">GRJ Hortaliças · Gilberto Rodrigues Junior</div>
+    </div>
+  </header>
+
+  <!-- BOTÕES PARA TROCAR DE PÁGINA -->
+  <div class="view-switch">
+    <button class="view-btn active" data-view="tabela">
+      <span class="icon">🧾</span>
+      <span>Tabela de plantios</span>
+    </button>
+    <button class="view-btn" data-view="grafico">
+      <span class="icon">📊</span>
+      <span>Gráfico dos ciclos</span>
+    </button>
+    <button class="view-btn" data-view="dicas">
+      <span class="icon">📚</span>
+      <span>Dicas de plantio</span>
+    </button>
+  </div>
+
+  <!-- PÁGINA 1: TABELA (VÁRIOS PLANTIOS) -->
+  <div class="view-page active" id="view-tabela">
+    <section class="card">
+      <div class="card-title">
+        <span class="icon">📋</span>
+        <span>Planejamento com bandeja de germinação</span>
+      </div>
+      <p class="legend">
+        Cada <strong>linha</strong> da tabela é um <strong>plantio na bandeja</strong>.
+        Você escolhe a hortaliça, informa a <strong>data de plantio</strong> e a
+        <strong>quantidade de mudas</strong> (ex.: 128 mudas na bandeja).
+        A tabela calcula <strong>germinação prevista</strong>, <strong>transplante</strong>
+        e <strong>janela de colheita</strong>.
+      </p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Hortaliça</th>
+              <th>Plantio na bandeja</th>
+              <th>Qtd. de mudas</th>
+              <th>Germinação prevista</th>
+              <th>Transplante p/ horta</th>
+              <th>Colheita prevista</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="plantingsBody">
+            <!-- Linhas criadas via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <button type="button" class="add-btn" id="addPlantingBtn">
+        <span class="icon">➕</span>
+        <span>Adicionar plantio</span>
+      </button>
+
+      <div class="footer">
+        <span>🌱 Ciclos da semeadura à colheita (em dias): Alface 5–10 / 45–70 · Cebolinha 10–20 / 70–90 · Coentro 5–7 / 30–45 · Rúcula 4–7 / 25–35 · Salsinha 20–30 / 90–120</span>
+        <span>🧺 Transplante aproximado (dias após semear na bandeja): Alface 25 · Cebolinha 35 · Coentro 18 · Rúcula 15 · Salsinha 35</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- PÁGINA 2: GRÁFICO -->
+  <div class="view-page" id="view-grafico">
+    <section class="card">
+      <div class="card-title">
+        <span class="icon">📊</span>
+        <span>Comparação visual dos ciclos de colheita</span>
+      </div>
+      <p class="legend">
+        Barras mais longas indicam hortaliças de ciclo maior (colhem mais tarde).
+        Use este gráfico para equilibrar <strong>plantios rápidos</strong> (rúcula, coentro)
+        e <strong>plantios longos</strong> (salsinha), mantendo colheita o ano todo.
+      </p>
+      <div id="cycleChart"></div>
+    </section>
+  </div>
+
+  <!-- PÁGINA 3: DICAS DE PLANTIO EM CANTEIRO -->
+  <div class="view-page" id="view-dicas">
+    <section class="card">
+      <div class="card-title">
+        <span class="icon">📚</span>
+        <span>Dicas de plantio em canteiro (terra)</span>
+      </div>
+
+      <p class="legend">
+        Recomendações gerais para preparar o canteiro e plantar suas hortaliças
+        diretamente na terra ou após o transplante das bandejas. Ajuste conforme o clima
+        local e tipo de solo.
+      </p>
+
+      <div class="tip-subtitle">1. Preparo do canteiro</div>
+      <ul class="tips-list">
+        <li><strong>Largura do canteiro:</strong> 1,0 a 1,2 m, para alcançar o meio sem pisar na terra.</li>
+        <li><strong>Altura:</strong> 15–20 cm de altura (canteiro levemente elevado) para melhorar drenagem.</li>
+        <li><strong>Solo ideal:</strong> solto, bem drenado, com bastante matéria orgânica (composto/esterco bem curtido).</li>
+        <li><strong>Correção:</strong> retirar pedras, raízes grossas e nivelar com enxada ou ancinho.</li>
+        <li><strong>Adubação de base:</strong> incorporar de 2 a 3 kg de composto bem curtido por m² do canteiro.</li>
+      </ul>
+
+      <div class="tip-subtitle">2. Sol e rega</div>
+      <ul class="tips-list">
+        <li><strong>Sol:</strong> ideal 4 a 6 horas de sol direto por dia. Em calor muito forte, pode usar sombreamento leve (50%).</li>
+        <li><strong>Rega:</strong> manter o solo sempre úmido, mas sem encharcar. Regar de manhã cedo ou no fim da tarde.</li>
+        <li><strong>Forma de regar:</strong> usar regador com bico “chuveiro” ou mangueira com pouca pressão para não machucar mudas recém-transplantadas.</li>
+      </ul>
+
+      <div class="tip-subtitle">3. Profundidade de plantio (bandeja e canteiro)</div>
+      <ul class="tips-list">
+        <li><strong>Regra geral:</strong> sementes pequenas = plantio mais raso. Aproximadamente 2 a 3 vezes o tamanho da semente.</li>
+        <li><strong>Na bandeja:</strong> alface, rúcula, coentro e salsinha com 0,5 a 1 cm de terra peneirada; cebolinha cerca de 1 cm.</li>
+        <li><strong>No transplante:</strong> cobrir bem as raízes, firmando levemente a terra ao redor para a muda não “bambar”.</li>
+      </ul>
+
+      <div class="tip-subtitle">4. Espaçamento no canteiro (após transplante)</div>
+      <ul class="tips-list">
+        <li><strong>Alface:</strong> 20–30 cm entre plantas e 25–30 cm entre linhas.</li>
+        <li><strong>Cebolinha:</strong> 10–15 cm entre tufos e 20–30 cm entre linhas (pode agrupar várias mudas por cova).</li>
+        <li><strong>Coentro:</strong> linhas a 20 cm; deixar 5–8 cm entre plantas depois do desbaste.</li>
+        <li><strong>Rúcula:</strong> linhas a 15–20 cm; 5–10 cm entre plantas.</li>
+        <li><strong>Salsinha:</strong> 10–15 cm entre plantas e 20–30 cm entre linhas.</li>
+      </ul>
+
+      <div class="tip-subtitle">5. Manejo após a germinação / transplante</div>
+      <ul class="tips-list">
+        <li><strong>Endurecimento das mudas:</strong> alguns dias antes de levar para a horta, vá acostumando as bandejas ao sol e vento aos poucos.</li>
+        <li><strong>Transplante:</strong> preferir fim da tarde ou dia nublado, regando bem logo após plantar.</li>
+        <li><strong>Desbaste:</strong> em coentro e rúcula, retirar excedentes para manter o espaçamento.</li>
+        <li><strong>Adubação de cobertura:</strong> a cada 15–20 dias, adicionar uma camada fina de composto ao redor das plantas.</li>
+      </ul>
+
+      <div class="tip-subtitle">6. Dicas rápidas por hortaliça</div>
+      <ul class="tips-list">
+        <li><strong>Alface:</strong> transplante quando tiver 4–6 folhas definitivas; em calor forte pode usar sombrite.</li>
+        <li><strong>Cebolinha:</strong> transplante em “molhos” de 3–5 mudas; rebrota várias vezes após corte.</li>
+        <li><strong>Coentro:</strong> ciclo rápido; faça plantios escalonados a cada 20–25 dias para ter sempre folhas novas.</li>
+        <li><strong>Rúcula:</strong> cresce rápido; você pode colher folhas jovens e deixar rebrotar.</li>
+        <li><strong>Salsinha:</strong> germina devagar, mas depois produz por muitos meses; manter sempre bem adubada e irrigada.</li>
+      </ul>
+    </section>
+  </div>
+
+</div>
+
+<script>
+  // =========================
+  // CONFIGURAÇÃO DOS CICLOS
+  // =========================
+  // g1/g2 = germinação (dias após semear na bandeja)
+  // t = transplante (dias após semear na bandeja)
+  // c1/c2 = colheita (início/fim, dias após semear na bandeja)
+  const cropConfig = {
+    alface:   { nome: "Alface",   g1: 5,  g2:10, t:25, c1:45,  c2:70 },
+    cebolinha:{ nome: "Cebolinha",g1:10, g2:20, t:35, c1:70,  c2:90 },
+    coentro:  { nome: "Coentro",  g1: 5, g2: 7, t:18, c1:30,  c2:45 },
+    rucula:   { nome: "Rúcula",   g1: 4, g2: 7, t:15, c1:25,  c2:35 },
+    salsinha: { nome: "Salsinha", g1:20, g2:30, t:35, c1:90,  c2:120 }
+  };
+
+  const STORAGE_KEY = "grj-hortalicas-multiplantios-qtd";
+
+  function addDays(date, days) {
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  function fmt(date) {
+    return date.toLocaleDateString("pt-BR");
+  }
+
+  // Cria uma nova linha de plantio
+  function criarLinhaPlantio(cropKey = "alface", dateStr = "", qtdStr = "") {
+    const tbody = document.getElementById("plantingsBody");
+    const tr = document.createElement("tr");
+    tr.classList.add("planting-row");
+
+    tr.innerHTML = `
+      <td>
+        <select class="cropSelect">
+          <option value="alface">Alface</option>
+          <option value="cebolinha">Cebolinha</option>
+          <option value="coentro">Coentro</option>
+          <option value="rucula">Rúcula</option>
+          <option value="salsinha">Salsinha</option>
+        </select>
+      </td>
+      <td><input type="date" class="dt"></td>
+      <td><input type="number" class="qtd" min="1" step="1" placeholder="ex: 128"></td>
+      <td class="data germ">—</td>
+      <td class="data transplante">—</td>
+      <td class="data colheita">—</td>
+      <td><button type="button" class="remove-btn">✖</button></td>
+    `;
+
+    tbody.appendChild(tr);
+
+    const select = tr.querySelector(".cropSelect");
+    const input  = tr.querySelector(".dt");
+    const qtdInp = tr.querySelector(".qtd");
+    const removeBtn = tr.querySelector(".remove-btn");
+
+    select.value = cropKey;
+    if (dateStr) input.value = dateStr;
+    if (qtdStr !== undefined && qtdStr !== null && qtdStr !== "") {
+      qtdInp.value = qtdStr;
+    }
+
+    // Eventos
+    select.addEventListener("change", () => {
+      atualizarLinha(tr);
+      salvarEstado();
+    });
+
+    input.addEventListener("change", () => {
+      atualizarLinha(tr);
+      salvarEstado();
+    });
+
+    qtdInp.addEventListener("input", () => {
+      salvarEstado();
+    });
+
+    removeBtn.addEventListener("click", () => {
+      tr.remove();
+      salvarEstado();
+    });
+
+    // Calcula se já tiver data
+    if (input.value) {
+      atualizarLinha(tr);
+    }
+
+    return tr;
+  }
+
+  // Atualiza uma linha da tabela
+  function atualizarLinha(tr) {
+    const select = tr.querySelector(".cropSelect");
+    const cropKey = select.value;
+    const cfg = cropConfig[cropKey];
+    const input = tr.querySelector(".dt");
+    const gCell = tr.querySelector(".germ");
+    const tCell = tr.querySelector(".transplante");
+    const cCell = tr.querySelector(".colheita");
+
+    if (!input.value || !cfg) {
+      gCell.textContent = tCell.textContent = cCell.textContent = "—";
+      return;
+    }
+
+    const plant = new Date(input.value + "T00:00:00");
+
+    const gIni  = addDays(plant, cfg.g1);
+    const gFim  = addDays(plant, cfg.g2);
+    const trans = addDays(plant, cfg.t);
+    const cIni  = addDays(plant, cfg.c1);
+    const cFim  = addDays(plant, cfg.c2);
+
+    gCell.textContent = `${fmt(gIni)} a ${fmt(gFim)}`;
+    tCell.textContent = fmt(trans);
+    cCell.textContent = `${fmt(cIni)} a ${fmt(cFim)}`;
+  }
+
+  // =========================
+  // SALVAR / CARREGAR ESTADO
+  // =========================
+  function salvarEstado() {
+    const data = { plantios: [] };
+
+    document.querySelectorAll(".planting-row").forEach(tr => {
+      const crop = tr.querySelector(".cropSelect").value;
+      const date = tr.querySelector(".dt").value || "";
+      const qtd  = tr.querySelector(".qtd").value || "";
+      data.plantios.push({ crop, date, qtd });
+    });
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      // se não der para salvar, apenas ignora
+    }
+  }
+
+  function carregarEstado() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        // se não tiver nada salvo, cria uma linha para cada hortaliça
+        criarLinhaPlantio("alface", "", "");
+        criarLinhaPlantio("cebolinha", "", "");
+        criarLinhaPlantio("coentro", "", "");
+        criarLinhaPlantio("rucula", "", "");
+        criarLinhaPlantio("salsinha", "", "");
+        return;
+      }
+
+      const data = JSON.parse(raw);
+      if (!data.plantios || !Array.isArray(data.plantios) || data.plantios.length === 0) {
+        criarLinhaPlantio("alface", "", "");
+        return;
+      }
+
+      data.plantios.forEach(p => {
+        criarLinhaPlantio(p.crop || "alface", p.date || "", p.qtd || "");
+      });
+    } catch (e) {
+      // erro ao ler -> inicia com padrão
+      criarLinhaPlantio("alface", "", "");
+    }
+  }
+
+  // =========================
+  // GRÁFICO DOS CICLOS
+  // =========================
+  function montarGrafico() {
+    const container = document.getElementById("cycleChart");
+    const entries = Object.entries(cropConfig);
+    const maxCycle = Math.max(...entries.map(([k, cfg]) => cfg.c2));
+
+    entries.forEach(([key, cfg]) => {
+      const row  = document.createElement("div");
+      row.className = "cycle-chart-row";
+
+      const label = document.createElement("div");
+      label.className = "cycle-label";
+      label.textContent = cfg.nome;
+
+      const outer = document.createElement("div");
+      outer.className = "cycle-bar-outer";
+
+      const inner = document.createElement("div");
+      inner.className = "cycle-bar-inner";
+      const width = (cfg.c2 / maxCycle) * 100;
+      inner.style.width = width.toFixed(1) + "%";
+
+      outer.appendChild(inner);
+
+      const days = document.createElement("div");
+      days.className = "cycle-days";
+      days.textContent = `${cfg.c1}–${cfg.c2} d`;
+
+      row.appendChild(label);
+      row.appendChild(outer);
+      row.appendChild(days);
+
+      container.appendChild(row);
+    });
+  }
+
+  // =========================
+  // TROCA DE PÁGINA (TABELA / GRÁFICO / DICAS)
+  // =========================
+  function ativarView(view) {
+    document.querySelectorAll(".view-page").forEach(sec => {
+      sec.classList.toggle("active", sec.id === "view-" + view);
+    });
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.view === view);
+    });
+  }
+
+  // =========================
+  // INICIALIZAÇÃO
+  // =========================
+  document.addEventListener("DOMContentLoaded", () => {
+    // Botão de adicionar plantio
+    document.getElementById("addPlantingBtn").addEventListener("click", () => {
+      criarLinhaPlantio();
+      salvarEstado();
+    });
+
+    // Botões de view
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ativarView(btn.dataset.view);
+      });
+    });
+
+    montarGrafico();
+    carregarEstado();
+  });
+</script>
+</body>
+</html>
